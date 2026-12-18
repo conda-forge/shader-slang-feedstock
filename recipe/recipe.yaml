@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "2026.24.1"
+  version: "2026.24.2"
 
 package:
   name: shader-slang
@@ -9,7 +9,7 @@ package:
 
 source:
   - url: https://github.com/shader-slang/slang/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 4991b3d56aebaf7590445dcc2ad0dad685791742def3ee28dec6b7d1837f6814
+    sha256: d9911a04a817a172d02433c57bef9eef3c02177fd0ed306f5c77b1558f7c867b
     target_directory: shader-slang
     patches:
       - 0001-use-system-fast-float.patch
@@ -17,7 +17,7 @@ source:
       - 0003-explicit-hashcode-return-types.patch
 
 build:
-  number: 1
+  number: 0
 
 requirements:
   build:
