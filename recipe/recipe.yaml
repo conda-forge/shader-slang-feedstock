@@ -17,7 +17,7 @@ source:
       - 0003-explicit-hashcode-return-types.patch
 
 build:
-  number: 0
+  number: 1
 
 requirements:
   build:
@@ -31,11 +31,13 @@ requirements:
   host:
     - cmark-gfm >=0.29.0.gfm.13
     - fast_float >=8.1.0
+    - glslang
     - libvulkan-headers
     - lz4-c >=1.10.0
     - lua >=5.4.7,<5.5
     - miniz >=3.1.1
     - spirv-headers >=1.4.363.0
+    - spirv-tools
     - unordered_dense >=4.8.1
   ignore_run_exports:
     from_package:
@@ -53,6 +55,15 @@ tests:
           - slangc --help
           - test -d "$PREFIX/include/slang"
           - test -f "$PREFIX/lib/libslang${SHLIB_EXT}"
+          - test -f "$PREFIX/lib/libslang-glslang-${{ version }}${SHLIB_EXT}"
+          # -O2 runs spirv-opt from slang-glslang; -emit-spirv-via-glsl runs glslang
+          - slangc tests/compute.slang -entry computeMain -stage compute -target spirv -O2 -o direct.spv
+          - slangc tests/compute.slang -entry computeMain -stage compute -target spirv -emit-spirv-via-glsl -o via-glsl.spv
+          - test -s direct.spv
+          - test -s via-glsl.spv
+        files:
+          recipe:
+            - tests/compute.slang
   - if: win
     then:
       - script:
@@ -60,6 +71,14 @@ tests:
           - if not exist "%LIBRARY_LIB%\slang.lib" exit 1
           - if not exist "%LIBRARY_BIN%\slang.dll" exit 1
           - if not exist "%LIBRARY_INC%\slang" exit 1
+          - if not exist "%LIBRARY_BIN%\slang-glslang.dll" exit 1
+          - slangc.exe tests\compute.slang -entry computeMain -stage compute -target spirv -O2 -o direct.spv
+          - slangc.exe tests\compute.slang -entry computeMain -stage compute -target spirv -emit-spirv-via-glsl -o via-glsl.spv
+          - if not exist direct.spv exit 1
+          - if not exist via-glsl.spv exit 1
+        files:
+          recipe:
+            - tests/compute.slang
 
 about:
   homepage: https://github.com/shader-slang/slang
